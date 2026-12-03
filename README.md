@@ -84,6 +84,8 @@ send-me-a-job list
 
 Each pack goes into `out/<job id>/` and contains `<Name>_<Company>_<Role>_CV.docx`, `…_Cover_Letter.docx` and `pack.md`. `pack.md` lists the role, closing date, apply link, why it fits, visa sponsorship, gaps and suggested screening answers.
 
+Long lists in the portal show 3 items, with a **Show all** button to expand them.
+
 **Local portal:** `send-me-a-job serve` opens a page at `http://127.0.0.1:4321`. There you can paste links, click **Apply** (choose **Apply now** to build the pack and queue it straight away, or **Add to the queue** for the next scheduled run), build packs, download the documents, queue jobs for hands-off applying and mark them as applied. It also shows which jobs are waiting for your answers or approval. It listens only on your own computer.
 
 **Run on a schedule:** add a cron job (or a Windows Task Scheduler task). This runs twice a day; every new job is built (set `maxJobsPerRun` in `config.json` to cap it):

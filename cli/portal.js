@@ -149,6 +149,11 @@ async function loadFacts(){const r=await api("/api/facts"),F=$("#facts");F.textC
  $("#fmsg").textContent=r.updatedAt?"Saved "+new Date(r.updatedAt).toLocaleString():"Empty fields are fine; never type anything you can't back up."}
 $("#fsave").onclick=async()=>{const fields={};for(const t of $("#facts").querySelectorAll("textarea"))fields[t.name]=t.value;const r=await api("/api/facts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fields})});$("#fmsg").textContent="Saved "+new Date(r.updatedAt).toLocaleString()};
 for(const b of document.querySelectorAll("#tabs button"))b.onclick=()=>{for(const x of document.querySelectorAll("#tabs button")){const on=x===b;x.classList.toggle("on",on);$("#tab-"+x.dataset.tab).hidden=!on}};
+// Long lists show 3 items when collapsed and all of them when expanded.
+for(const id of["sugs","list","props","gprog","gcourse","explist"]){const U=document.getElementById(id);let open=false;
+ const b=el("button",{type:"button",class:"ghost","aria-controls":id});U.after(b);
+ const apply=()=>{const items=U.querySelectorAll(".job");items.forEach((x,i)=>{x.hidden=!open&&i>=3});b.hidden=items.length<=3;b.textContent=open?"Show fewer ▴":"Show all "+items.length+" ▾";b.setAttribute("aria-expanded",open)};
+ b.onclick=()=>{open=!open;apply()};new MutationObserver(apply).observe(U,{childList:true,subtree:true});apply()}
 loadTracks();load();loadFacts();loadSkills();
 </script></body></html>`;
 
