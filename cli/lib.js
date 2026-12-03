@@ -370,6 +370,14 @@ Never tell the candidate to claim anything untrue, and never invent facts about 
 Return ONLY one JSON object: {"summary":"<1-2 sentences>","items":[{"title":"","detail":"","why":""}]} with at most 8 items, most impactful first.`;
 
 function adviceFile(cfg) { return path.resolve(process.cwd(), cfg.dataDir, "advice.json"); }
+// Your own data/skills.json wins over the starter list shipped with the public form.
+function readSkills(cfg) {
+  for (const f of [dataPath(cfg, "skills.json"), path.join(__dirname, "..", "public-form", "skills.json")]) {
+    if (!fs.existsSync(f)) continue;
+    try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { throw new Error("skills.json is not valid JSON: " + e.message); }
+  }
+  return {};
+}
 function readAdvice(cfg) { try { return JSON.parse(fs.readFileSync(adviceFile(cfg), "utf8")); } catch (_) { return null; } }
 
 async function makeAdvice(cfg, profile) {
@@ -654,4 +662,4 @@ function autoPrepare(cfg, log = console.log, now = Date.now()) {
   return n;
 }
 
-module.exports = { FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };
+module.exports = { readSkills, FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };

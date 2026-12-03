@@ -55,6 +55,10 @@
   .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:2px}
   .row button{padding:7px 14px;font-size:13px}
   .row .bad{font-size:13px;color:var(--err)}
+  .skills{margin-top:10px;padding:14px 16px}
+  .skills summary{cursor:pointer;font-weight:600}
+  .skills li{margin:6px 0}
+  #skills a{color:var(--accent)}
   .empty{color:var(--muted);text-align:center;padding:24px;border:2px dashed var(--line);border-radius:12px;font-size:14px}
 </style>
 </head>
@@ -106,6 +110,8 @@
   <p class="thanks" id="thanks" role="status"></p>
   <ul class="sug" id="sug"><li class="empty">Loading…</li></ul>
 
+  <section id="skills" hidden></section>
+
   <p class="foot">Links are only used to prepare job applications.</p>
 </div>
 <script>
@@ -153,6 +159,17 @@ document.getElementById("fb").addEventListener("submit", async e => {
     form.reset(); document.getElementById("fbCount").textContent = "0/140"; fbMsg.className = "msg ok"; fbMsg.textContent = "Thank you! Suggestions are read and used to improve this page.";
   } catch (_) { fbMsg.className = "msg"; fbMsg.textContent = "Couldn't send that. Please try again."; }
 });
+
+// Assessment skills: edit skills.json to change them; delete the file to hide the section.
+fetch("skills.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !Array.isArray(d.groups) || !d.groups.length) return;
+  const box = document.getElementById("skills");
+  box.append(el("h2", { text: d.heading || "Skills for assessments" }));
+  if (d.note) box.append(el("p", { class: "sub", text: d.note }));
+  d.groups.forEach(g => box.append(el("details", { class: "card skills" }, el("summary", { text: g.title || "" }), el("ul", {}, ...(g.items || []).map(t => el("li", { text: t }))))));
+  (d.links || []).forEach(l => { const href = safeUrl(l.url); if (href) box.append(el("p", { class: "sub" }, el("a", { href, target: "_blank", rel: "noopener", text: l.label || href }))); });
+  box.hidden = false;
+}).catch(() => {});
 
 function el(tag, props, ...kids){ const e=document.createElement(tag); for(const [k,v] of Object.entries(props||{})){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else e.setAttribute(k,v);} kids.forEach(k=>k&&e.append(k)); return e; }
 function safeUrl(u){ try{ const x=new URL(u); return (x.protocol==="https:"||x.protocol==="http:")?x.href:null; }catch(_){ return null; } }

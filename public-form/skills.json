@@ -1,0 +1,44 @@
+{
+  "heading": "Skills for assessments",
+  "note": "Practise beforehand, then take the real test on your own. Check each employer's rules, including their rules on AI tools.",
+  "groups": [
+    {
+      "title": "Critical reasoning",
+      "items": [
+        "Use only what the passage says; add no outside knowledge.",
+        "If the reasoning fails without a statement, that statement is assumed.",
+        "Judge arguments on relevance and weight, not on whether you agree.",
+        "Watch for share against count, and correlation against cause.",
+        "Practise against a timer."
+      ]
+    },
+    {
+      "title": "Situational and strengths questions",
+      "items": [
+        "Answer honestly and consistently.",
+        "Read the scenario closely: your role, who is affected, what is urgent."
+      ]
+    },
+    {
+      "title": "Proofreading and written exercises",
+      "items": [
+        "Check spelling first, then grammar and punctuation.",
+        "In written work, give your recommendation first, then reasons and risks."
+      ]
+    },
+    {
+      "title": "Video interview and assessment day",
+      "items": [
+        "Prepare real examples and say them aloud against a timer.",
+        "Know the employer and why you want that work there.",
+        "In group tasks, listen, summarise and help the group decide."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "Oxford Careers on critical reasoning tests",
+      "url": "https://www.ox.ac.uk/careers/what-we-offer/news/how-to-prepare-and-pass-the-watson-glaser-test"
+    }
+  ]
+}

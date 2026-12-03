@@ -164,6 +164,14 @@ Every item shows its length. Filter by **Up to 3 months**, **Up to 6 months**, *
 
 In the Claude app, ask *"find me free courses and mentorships for these jobs"* or *"what 3-month courses would help me?"*. Settings in `config.json`: `growthCount`, `growthSearches`, `growthDurations`, `growthPlatforms`, `growthOnSuggest`.
 
+## Skills for assessments (make it yours)
+
+The public page and the local portal both show a short list of skills for employer assessments. It comes from [`public-form/skills.json`](public-form/skills.json): change the `heading`, `note`, `groups` (each with a `title` and `items`) and `links` (`label`, `url`) to suit your field, then redeploy.
+
+- **Local portal only:** put your own `skills.json` in your data folder (`data/skills.json`). It replaces the starter list and stays on your computer.
+- **Hide it:** set `"groups": []`.
+- `public-form/skills.json` is public once deployed, so keep personal details, application names and real test questions out of it.
+
 ## Suggestions from visitors (140 characters)
 
 Next to where people add a job link, the public page and your local portal both have a box for **a suggestion of up to 140 characters**. The tool uses the Anthropic API to turn them into improvement proposals. **Nothing is changed or published without your approval.**
