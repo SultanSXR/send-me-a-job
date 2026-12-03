@@ -166,7 +166,7 @@ In the Claude app, ask *"find me free courses and mentorships for these jobs"* o
 
 ## Skills for assessments (make it yours)
 
-The public page and the local portal both show a short list of skills for employer assessments. It comes from [`public-form/skills.json`](public-form/skills.json): change the `heading`, `note`, `groups` (each with a `title` and `items`) and `links` (`label`, `url`) to suit your field, then redeploy.
+The local portal has a **Skills** tab, with this list on the left and your free courses and certifications on the right. The public page and that tab show a short list of skills for employer assessments. It comes from [`public-form/skills.json`](public-form/skills.json): change the `heading`, `note`, `groups` (each with a `title` and `items`) and `links` (`label`, `url`) to suit your field, then redeploy.
 
 - **Local portal only:** put your own `skills.json` in your data folder (`data/skills.json`). It replaces the starter list and stays on your computer.
 - **Hide it:** set `"groups": []`.

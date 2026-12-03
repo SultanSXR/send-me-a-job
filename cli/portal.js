@@ -12,6 +12,7 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 :root{--bg:#f7f4ee;--card:#fffdf9;--ink:#1f1d1a;--muted:#6d675e;--line:#e6dfd3;--accent:#1d4d4f;--err:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#151413;--card:#1e1c1a;--ink:#f1ede6;--muted:#a49d92;--line:#34302b;--accent:#5fa3a5;--err:#f2b8b5}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:700px){.cols{grid-template-columns:1fr}}
 .wrap{max-width:860px;margin:0 auto;padding:36px 16px 80px}h1{margin:0 0 4px;font-size:28px}.muted{color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
 form{display:grid;grid-template-columns:1fr 140px auto;gap:8px}@media(max-width:600px){form{grid-template-columns:1fr}}
@@ -28,18 +29,22 @@ h2{font-size:18px;margin:28px 0 0}h2 small{font-weight:400;font-size:13px}
 .chip{background:transparent;color:var(--ink);border:1px solid var(--line);padding:4px 12px;font-weight:500}.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}h3{font-size:15px;margin:18px 0 0}.done{opacity:.6}
 dialog.choose{border:1px solid #ccc;border-radius:12px;padding:18px;max-width:420px}dialog.choose button{display:block;width:100%;text-align:left;margin:0 0 8px}dialog.choose small{display:block;font-weight:400;opacity:.8}</style></head><body><div class="wrap">
 <h1>Send me a job</h1><p class="muted">Your jobs, stored on this computer in data/jobs.json. Packs are built with your Anthropic API key. Click Apply to choose "Apply now" or "Add to the queue". Queued jobs are filled in by the Claude desktop app (hands-off mode).</p>
+<div class="row" id="tabs"><button type="button" class="chip on" data-tab="jobs">Jobs</button><button type="button" class="chip" data-tab="skills">Skills</button></div>
+<div id="tab-jobs">
 <div class="card"><form id="add"><input name="url" type="url" required placeholder="Paste a job link"><select name="track" id="track"><option value="">Track: auto</option></select><button>Add</button></form><div id="msg" class="muted"></div></div>
 <div class="card"><form id="fb" style="grid-template-columns:1fr auto"><input name="text" maxlength="140" required placeholder="Suggest an improvement to this portal (max 140 characters)"><button>Send</button></form><div class="muted"><span id="fbc">0</span>/140 <span id="fbm"></span></div></div>
 <div id="props"></div>
 <div id="advice"></div>
 <h2>Suggested for you <small class="muted">best chance first</small></h2><div class="card" id="sugs">Loading…</div>
-<h2>Build your profile <small class="muted">free programmes, internships and courses linked to your jobs</small></h2>
+<h2>Build your profile <small class="muted">free programmes and internships linked to your jobs</small></h2>
 <div class="card"><div class="row" id="gfilter"></div><div class="row" style="margin-top:8px"><button id="gfind" class="ghost">Find more</button><span id="gmsg" class="muted"></span></div></div>
 <h3>Mentorship, internships &amp; work experience</h3><div class="card" id="gprog">Loading…</div>
-<h3>Free courses &amp; certifications</h3><div class="card" id="gcourse">Loading…</div>
 <h2>Your facts for CVs <small class="muted">only true details; used word for word in packs and chances</small></h2><div class="card"><form id="facts" style="display:block"></form><div class="row" style="margin-top:8px"><button id="fsave">Save facts</button><span id="fmsg" class="muted"></span></div></div>
-<div id="skills"></div>
 <h2>Your jobs</h2><div class="card" id="list">Loading…</div></div>
+<div id="tab-skills" class="cols" hidden>
+<div id="skills"></div>
+<div><h2>Free courses &amp; certifications</h2><div class="card"><div class="row" id="cfilter"></div></div><div class="card" id="gcourse">Loading…</div></div>
+</div></div>
 <script>
 const $=s=>document.querySelector(s);
 function el(t,p,...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p||{})){if(a==="text")e.textContent=v;else e.setAttribute(a,v)}k.flat().forEach(x=>x!=null&&x!==false&&e.append(x));return e}
@@ -110,7 +115,7 @@ function gitem(g,jobs){const row=el("div",{class:"row"},el("span",{class:"pill",
   g.kind==="courses"&&g.boosts?el("div",{class:"muted",text:"Boosts: "+(g.boosts==="both"?"your CV and interviews":g.boosts==="resume"?"your CV (add it once completed)":"interviews and hiring")}):null,
   g.costNote?el("div",{class:"muted",text:g.costNote}):null,g.eligibility?el("div",{class:"muted",text:"Eligibility: "+g.eligibility}):null,row)}
 async function loadGrowth(jobs){const items=(await api("/api/growth")).items||[];const keys=durKeys(GF);
- const F=$("#gfilter");F.textContent="";DUR.forEach(([k,l])=>{const c=el("button",{type:"button",class:"chip"+(GF===k?" on":""),text:l});c.onclick=()=>{GF=k;loadGrowth(jobs)};F.append(c)});
+ for(const id of["#gfilter","#cfilter"]){const F=$(id);F.textContent="";DUR.forEach(([k,l])=>{const c=el("button",{type:"button",class:"chip"+(GF===k?" on":""),text:l});c.onclick=()=>{GF=k;loadGrowth(jobs)};F.append(c)})}
  const rank={new:0,saved:0,done:1};
  for(const[box,kind,none]of[["#gprog","programmes","No programmes yet."],["#gcourse","courses","No courses yet."]]){const B=$(box);B.textContent="";
   const list=items.filter(i=>i.kind===kind&&i.status!=="dismissed"&&keys.includes(i.bucket)).sort((a,b)=>rank[a.status]-rank[b.status]);
@@ -135,6 +140,7 @@ async function loadFacts(){const r=await api("/api/facts"),F=$("#facts");F.textC
  for(const f of r.schema){const t=el("textarea",{name:f.key,maxlength:"600",rows:"2",placeholder:f.hint});t.value=(r.fields||{})[f.key]||"";t.style.width="100%";F.append(el("label",{text:f.label}),t)}
  $("#fmsg").textContent=r.updatedAt?"Saved "+new Date(r.updatedAt).toLocaleString():"Empty fields are fine; never type anything you can't back up."}
 $("#fsave").onclick=async()=>{const fields={};for(const t of $("#facts").querySelectorAll("textarea"))fields[t.name]=t.value;const r=await api("/api/facts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fields})});$("#fmsg").textContent="Saved "+new Date(r.updatedAt).toLocaleString()};
+for(const b of document.querySelectorAll("#tabs button"))b.onclick=()=>{for(const x of document.querySelectorAll("#tabs button")){const on=x===b;x.classList.toggle("on",on);$("#tab-"+x.dataset.tab).hidden=!on}};
 loadTracks();load();loadFacts();loadSkills();
 </script></body></html>`;
 
