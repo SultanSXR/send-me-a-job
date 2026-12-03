@@ -378,6 +378,16 @@ function readSkills(cfg) {
   }
   return {};
 }
+// Your notes on past assessments (data/experiences.json). Private to this computer.
+const EXPERIENCE_MAX = 280;
+function readExperiences(cfg) { try { return JSON.parse(fs.readFileSync(dataPath(cfg, "experiences.json"), "utf8")); } catch (e) { if (e.code === "ENOENT") return []; throw e; } }
+function saveExperiences(cfg, list) { const f = dataPath(cfg, "experiences.json"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(list, null, 2)); return list; }
+function addExperience(cfg, text) {
+  const t = String(text || "").trim().slice(0, EXPERIENCE_MAX);
+  if (!t) throw new Error("Write something first.");
+  return saveExperiences(cfg, [{ id: "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: t, createdAt: Date.now() }, ...readExperiences(cfg)]);
+}
+function deleteExperience(cfg, id) { return saveExperiences(cfg, readExperiences(cfg).filter(x => x.id !== id)); }
 function readAdvice(cfg) { try { return JSON.parse(fs.readFileSync(adviceFile(cfg), "utf8")); } catch (_) { return null; } }
 
 async function makeAdvice(cfg, profile) {
@@ -662,4 +672,4 @@ function autoPrepare(cfg, log = console.log, now = Date.now()) {
   return n;
 }
 
-module.exports = { readSkills, FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };
+module.exports = { readExperiences, addExperience, deleteExperience, readSkills, FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };

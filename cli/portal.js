@@ -42,7 +42,8 @@ dialog.choose{border:1px solid #ccc;border-radius:12px;padding:18px;max-width:42
 <h2>Your facts for CVs <small class="muted">only true details; used word for word in packs and chances</small></h2><div class="card"><form id="facts" style="display:block"></form><div class="row" style="margin-top:8px"><button id="fsave">Save facts</button><span id="fmsg" class="muted"></span></div></div>
 <h2>Your jobs</h2><div class="card" id="list">Loading…</div></div>
 <div id="tab-skills" class="cols" hidden>
-<div id="skills"></div>
+<div><div id="skills"></div>
+<h2>Your assessment experiences <small class="muted">private · 280 characters</small></h2><div class="card"><form id="exp" style="display:block"><label for="exptext">What happened, what was hard, what would have helped? Leave out test questions and answers.</label><textarea id="exptext" maxlength="280" rows="4" required style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea><div class="row"><button>Save note</button><span class="muted"><span id="expc">0</span>/280</span><span id="expm" class="muted"></span></div></form><div id="explist"></div></div></div>
 <div><h2>Free courses &amp; certifications</h2><div class="card"><div class="row" id="cfilter"></div></div><div class="card" id="gcourse">Loading…</div></div>
 </div></div>
 <script>
@@ -97,6 +98,13 @@ async function loadSkills(){const S=$("#skills");try{const d=await api("/api/ski
  S.append(el("h2",{text:d.heading||"Skills for assessments"}));if(d.note)S.append(el("p",{class:"muted",text:d.note}));
  d.groups.forEach(g=>S.append(el("details",{class:"card advice"},el("summary",{text:g.title||""}),el("ul",{},(g.items||[]).map(t=>el("li",{text:t}))))));
  (d.links||[]).filter(l=>safe(l.url)).forEach(l=>S.append(el("p",{},el("a",{href:l.url,target:"_blank",rel:"noopener",text:l.label||l.url}))))}catch(e){S.append(el("p",{class:"err",text:e.message}))}}
+
+function showExp(list){const L=$("#explist");L.textContent="";for(const x of list){const b=el("button",{type:"button",class:"ghost",text:"Delete"});
+ b.onclick=async()=>{b.disabled=true;try{showExp(await api("/api/experiences/"+x.id,{method:"DELETE"}))}catch(e){b.disabled=false;$("#expm").textContent=e.message}};
+ L.append(el("div",{class:"job"},el("div",{text:x.text}),el("div",{class:"row"},el("span",{class:"muted",text:new Date(x.createdAt).toLocaleDateString()}),b)))}}
+$("#exptext").oninput=e=>{$("#expc").textContent=e.target.value.length;$("#expm").textContent=""};
+$("#exp").onsubmit=async e=>{e.preventDefault();try{showExp(await api("/api/experiences",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("#exptext").value})}));e.target.reset();$("#expc").textContent="0";$("#expm").textContent="Saved."}catch(x){$("#expm").textContent=x.message}};
+api("/api/experiences").then(showExp).catch(e=>{$("#expm").textContent=e.message});
 
 let GF="all";const ORDER=["3m","6m","1y","1y+"];
 const DUR=[["all","Any length"],["3m","Up to 3 months"],["6m","Up to 6 months"],["1y","Up to 1 year"],["1y+","Over 1 year"]];
@@ -165,6 +173,9 @@ function serve(cfg, port) {
       if (req.method === "GET" && u.pathname === "/api/jobs") return send(res, 200, lib.readJobs(cfg).map(({ advertText, ...j }) => j));
       if (req.method === "GET" && u.pathname === "/api/facts") return send(res, 200, { ...lib.readFacts(cfg), schema: lib.FACT_FIELDS.map(([key, label, hint]) => ({ key, label, hint })) });
       if (req.method === "POST" && u.pathname === "/api/facts") { const b = await readBody(req); return send(res, 200, lib.writeFacts(cfg, b.fields)); }
+      if (req.method === "GET" && u.pathname === "/api/experiences") return send(res, 200, lib.readExperiences(cfg));
+      if (req.method === "POST" && u.pathname === "/api/experiences") { const b = await readBody(req); return send(res, 200, lib.addExperience(cfg, b.text)); }
+      if (req.method === "DELETE" && (m = u.pathname.match(/^\/api\/experiences\/(\w+)$/))) return send(res, 200, lib.deleteExperience(cfg, m[1]));
       if (req.method === "GET" && u.pathname === "/api/skills") return send(res, 200, lib.readSkills(cfg));
       if (req.method === "GET" && u.pathname === "/api/advice") return send(res, 200, lib.readAdvice(cfg) || {});
       if (req.method === "GET" && u.pathname === "/api/tracks") { try { return send(res, 200, lib.trackNames(lib.loadProfile(cfg))); } catch (_) { return send(res, 200, []); } }

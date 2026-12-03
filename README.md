@@ -168,6 +168,7 @@ In the Claude app, ask *"find me free courses and mentorships for these jobs"* o
 
 The local portal has a **Skills** tab, with this list on the left and your free courses and certifications on the right. The public page and that tab show a short list of skills for employer assessments. It comes from [`public-form/skills.json`](public-form/skills.json): change the `heading`, `note`, `groups` (each with a `title` and `items`) and `links` (`label`, `url`) to suit your field, then redeploy.
 
+- **Your experiences:** under the list, the portal has a box for notes of up to 280 characters on past assessments. They are saved in `data/experiences.json` on your computer; nothing reads them automatically. Leave out test questions and answers.
 - **Local portal only:** put your own `skills.json` in your data folder (`data/skills.json`). It replaces the starter list and stays on your computer.
 - **Hide it:** set `"groups": []`.
 - `public-form/skills.json` is public once deployed, so keep personal details, application names and real test questions out of it.
