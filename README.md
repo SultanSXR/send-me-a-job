@@ -175,6 +175,24 @@ The local portal has a **Skills** tab, with this list on the left and your free 
 - **Hide it:** set `"groups": []`.
 - `public-form/skills.json` is public once deployed, so keep personal details, application names and real test questions out of it.
 
+## Interview prep and application status
+
+The local portal has two more tabs. Each reads an optional file in your data folder, so nothing in them reaches this repository.
+
+`data/interview.json`:
+
+```json
+{ "sections": [ { "title": "Example employer", "questions": ["Tell me about a task you owned."] } ] }
+```
+
+`data/tracker.json` (`group` is `progress`, `offer` or `rejected`; `pct` is how far the bar is filled):
+
+```json
+{ "checkedAt": "1 Jan 2030", "items": [ { "company": "Example Ltd", "role": "Analyst", "group": "progress", "pct": 45, "stage": "Assessment finished", "detail": "" } ] }
+```
+
+The portal only displays these files; it does not read your email.
+
 ## Suggestions from visitors (140 characters)
 
 Next to where people add a job link, the public page and your local portal both have a box for **a suggestion of up to 140 characters**. The tool uses the Anthropic API to turn them into improvement proposals. **Nothing is changed or published without your approval.**

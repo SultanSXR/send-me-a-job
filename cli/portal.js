@@ -29,7 +29,7 @@ h2{font-size:18px;margin:28px 0 0}h2 small{font-weight:400;font-size:13px}
 .chip{background:transparent;color:var(--ink);border:1px solid var(--line);padding:4px 12px;font-weight:500}.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}h3{font-size:15px;margin:18px 0 0}.done{opacity:.6}
 dialog.choose{border:1px solid #ccc;border-radius:12px;padding:18px;max-width:420px}dialog.choose button{display:block;width:100%;text-align:left;margin:0 0 8px}dialog.choose small{display:block;font-weight:400;opacity:.8}</style></head><body><div class="wrap">
 <h1>Send me a job</h1><p class="muted">Your jobs, stored on this computer in data/jobs.json. Packs are built with your Anthropic API key. Click Apply to choose "Apply now" or "Add to the queue". Queued jobs are filled in by the Claude desktop app (hands-off mode).</p>
-<div class="row" id="tabs"><button type="button" class="chip on" data-tab="jobs">Jobs</button><button type="button" class="chip" data-tab="skills">Skills</button></div>
+<div class="row" id="tabs"><button type="button" class="chip on" data-tab="jobs">Jobs</button><button type="button" class="chip" data-tab="skills">Skills</button><button type="button" class="chip" data-tab="interview">Interview prep</button><button type="button" class="chip" data-tab="status">Application status</button></div>
 <div id="tab-jobs">
 <div class="card"><form id="add"><input name="url" type="url" required placeholder="Paste a job link"><select name="track" id="track"><option value="">Track: auto</option></select><button>Add</button></form><div id="msg" class="muted"></div></div>
 <div class="card"><form id="fb" style="grid-template-columns:1fr auto"><input name="text" maxlength="140" required placeholder="Suggest an improvement to this portal (max 140 characters)"><button>Send</button></form><div class="muted"><span id="fbc">0</span>/140 <span id="fbm"></span></div></div>
@@ -45,7 +45,10 @@ dialog.choose{border:1px solid #ccc;border-radius:12px;padding:18px;max-width:42
 <div><div id="skills"></div>
 <h2>Your assessment experiences <small class="muted">private · 280 characters</small></h2><div class="card"><form id="exp" style="display:block"><label for="exptext">What happened, what was hard, what would have helped? Leave out test questions and answers.</label><textarea id="exptext" maxlength="280" rows="4" required style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea><div class="row"><button>Save note</button><span class="muted"><span id="expc">0</span>/280</span><span id="expm" class="muted"></span></div></form><div id="explist"></div></div></div>
 <div><h2>Free courses &amp; certifications</h2><div class="card"><div class="row" id="cfilter"></div></div><div class="card" id="gcourse">Loading…</div></div>
-</div></div>
+</div>
+<div id="tab-interview" hidden><h2>Interview preparation <small class="muted">private to this computer</small></h2><p class="muted">Practice questions, not any employer's real ones. Answer truthfully from real events.</p><div id="interview"></div></div>
+<div id="tab-status" hidden><div class="row" style="justify-content:space-between"><h2>Application status</h2><select id="stfilter" aria-label="Show applications"><option value="progress">In process</option><option value="offer">Got the job</option><option value="rejected">Rejected</option></select></div><p class="muted">The bar shows the stage reached, not your chance of an offer. <span id="stchecked"></span></p><div class="card" id="stlist">Loading…</div></div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 function el(t,p,...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p||{})){if(a==="text")e.textContent=v;else e.setAttribute(a,v)}k.flat().forEach(x=>x!=null&&x!==false&&e.append(x));return e}
@@ -106,6 +109,16 @@ $("#exptext").oninput=e=>{$("#expc").textContent=e.target.value.length;$("#expm"
 $("#exp").onsubmit=async e=>{e.preventDefault();try{showExp(await api("/api/experiences",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("#exptext").value})}));e.target.reset();$("#expc").textContent="0";$("#expm").textContent="Saved."}catch(x){$("#expm").textContent=x.message}};
 api("/api/experiences").then(showExp).catch(e=>{$("#expm").textContent=e.message});
 
+async function loadInterview(){const B=$("#interview");B.textContent="";try{const d=await api("/api/interview"),S=d.sections||[];
+ if(!S.length){B.append(el("p",{class:"muted",text:"Nothing yet. Add data/interview.json (see the README)."}));return}
+ S.forEach(s=>B.append(el("details",{class:"card advice"},el("summary",{text:s.title||""}),el("ol",{},(s.questions||[]).map(q=>el("li",{text:q}))))))}catch(e){B.append(el("p",{class:"err",text:e.message}))}}
+let TR={};
+function showTracker(){const L=$("#stlist"),v=$("#stfilter").value;L.textContent="";$("#stchecked").textContent=TR.checkedAt?"Last checked "+TR.checkedAt+".":"";
+ const xs=(TR.items||[]).filter(x=>x.group===v);if(!xs.length){L.append(el("p",{class:"muted",text:"Nothing here yet."}));return}
+ for(const x of xs){const p=el("progress",{max:"100",value:String(Number(x.pct)||0),"aria-label":x.stage||"Stage"});p.style.width="100%";
+  L.append(el("div",{class:"job"},el("div",{class:"t",text:x.company+" – "+x.role}),el("div",{},el("span",{class:"pill",text:x.stage||""})),p,x.detail?el("div",{class:"muted",text:x.detail}):null))}}
+$("#stfilter").onchange=showTracker;
+async function loadTracker(){try{TR=await api("/api/tracker");showTracker()}catch(e){$("#stlist").textContent=e.message}}
 let GF="all";const ORDER=["3m","6m","1y","1y+"];
 const DUR=[["all","Any length"],["3m","Up to 3 months"],["6m","Up to 6 months"],["1y","Up to 1 year"],["1y+","Over 1 year"]];
 const durKeys=k=>k==="all"?ORDER.slice():k==="1y+"?["1y+"]:ORDER.slice(0,ORDER.indexOf(k)+1);
@@ -154,7 +167,7 @@ for(const id of["sugs","list","props","gprog","gcourse","explist"]){const U=docu
  const b=el("button",{type:"button",class:"ghost","aria-controls":id});U.after(b);
  const apply=()=>{const items=U.querySelectorAll(".job");items.forEach((x,i)=>{x.hidden=!open&&i>=3});b.hidden=items.length<=3;b.textContent=open?"Show fewer ▴":"Show all "+items.length+" ▾";b.setAttribute("aria-expanded",open)};
  b.onclick=()=>{open=!open;apply()};new MutationObserver(apply).observe(U,{childList:true,subtree:true});apply()}
-loadTracks();load();loadFacts();loadSkills();
+loadTracks();load();loadFacts();loadSkills();loadInterview();loadTracker();
 </script></body></html>`;
 
 function send(res, code, body, type = "application/json") {
@@ -182,6 +195,8 @@ function serve(cfg, port) {
       if (req.method === "POST" && u.pathname === "/api/experiences") { const b = await readBody(req); return send(res, 200, lib.addExperience(cfg, b.text)); }
       if (req.method === "DELETE" && (m = u.pathname.match(/^\/api\/experiences\/(\w+)$/))) return send(res, 200, lib.deleteExperience(cfg, m[1]));
       if (req.method === "GET" && u.pathname === "/api/skills") return send(res, 200, lib.readSkills(cfg));
+      if (req.method === "GET" && u.pathname === "/api/interview") return send(res, 200, lib.readData(cfg, "interview.json"));
+      if (req.method === "GET" && u.pathname === "/api/tracker") return send(res, 200, lib.readData(cfg, "tracker.json"));
       if (req.method === "GET" && u.pathname === "/api/advice") return send(res, 200, lib.readAdvice(cfg) || {});
       if (req.method === "GET" && u.pathname === "/api/tracks") { try { return send(res, 200, lib.trackNames(lib.loadProfile(cfg))); } catch (_) { return send(res, 200, []); } }
       if (req.method === "GET" && u.pathname === "/api/feedback") return send(res, 200, lib.readFeedback(cfg));

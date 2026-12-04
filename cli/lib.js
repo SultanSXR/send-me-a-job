@@ -378,6 +378,9 @@ function readSkills(cfg) {
   }
   return {};
 }
+// Optional private files you keep in data/ (interview.json, tracker.json). Missing file = empty.
+function readData(cfg, name) { try { return JSON.parse(fs.readFileSync(dataPath(cfg, name), "utf8")); } catch (e) { if (e.code === "ENOENT") return {}; throw new Error(name + " could not be read: " + e.message); } }
+
 // Your notes on past assessments (data/experiences.json). Private to this computer.
 const EXPERIENCE_MAX = 280;
 function readExperiences(cfg) { try { return JSON.parse(fs.readFileSync(dataPath(cfg, "experiences.json"), "utf8")); } catch (e) { if (e.code === "ENOENT") return []; throw e; } }
@@ -672,4 +675,4 @@ function autoPrepare(cfg, log = console.log, now = Date.now()) {
   return n;
 }
 
-module.exports = { readExperiences, addExperience, deleteExperience, readSkills, FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };
+module.exports = { readData, readExperiences, addExperience, deleteExperience, readSkills, FACT_FIELDS, readFacts, writeFacts, readTargeting, avoidedBy, autoPrepare, parseDeadline, FEEDBACK_MAX, PROPOSAL_STATUSES, cleanFeedback, addFeedback, readFeedback, readProposals, improve, markProposal, pullFeedback, cleanTrack, trackNames, STATUSES, OPEN, DURATIONS, GROWTH_STATUSES, GROWTH_KINDS, durationKeys, readGrowth, markGrowth, growth, callClaude, scoreJob, scoreOpen, suggest, makeAdvice, readAdvice, loadConfig, loadProfile, readJobs, writeJobs, addJob, updateJob, fetchAdvert, htmlToText, tailor, buildJob, pullNetlify, normUrl, isHttpUrl, extractJson };
